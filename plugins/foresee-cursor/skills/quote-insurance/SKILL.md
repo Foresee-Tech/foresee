@@ -120,13 +120,14 @@ and sharpen it after.
    | `assumptions:` | What Foresee assumed; `high_impact: true` materially moves the estimate |
    | `tighten_by:` | The missing facts that would most move the price |
    | `not_priced:` | Carriers without a price: the carrier's own answer (it doesn't sell the line there, only quotes military families…), or "Foresee couldn't get a quote." |
-   | `C` | Carrier, writing entity, monthly point estimate, `ci lo-hi`, and `rated` when the price is for a different rung than asked: `rated bi=30/60(asked 100/300,less)` |
+   | `C` | Carrier, writing entity, monthly point estimate, and `rated` when the price is for a different rung than asked: `rated bi=30/60(asked 100/300,less)` |
+   | `B` | A range on the estimate above, one row per entry of its `ranges`: `B <basis>\|<low>-<high>`; basis `writing_companies` is the lowest and highest price among the carrier's writing companies |
    | `W` | A note on the carrier above, e.g. no online quote page |
    | `L` | Monthly cost per coverage or peril |
    | `D` | Price ladder: every offered rung of a lever as ±$/mo vs the quoted monthly, everything else held |
 
    Beside `dense`, structuredContent carries the headline per line under `by_line`
-   (`carriers[]` with `monthly`, `confidence_interval`, `carrier_quote_url`,
+   (`carriers[]` with `monthly`, `ranges`, `carrier_quote_url`,
    `warnings`, and `rated_vs_asked` rows — `axis`, `asked`, `rated`, `coverage` — the
    same facts as `rated`; plus `state_notes`, `assumptions`, `tighten_by`, `failures`), and
    `presentation`, `bundle` and `skipped` at the top. Refusals and errors
@@ -134,12 +135,14 @@ and sharpen it after.
 
 ## The two kinds of uncertainty — keep them separate
 
-- **Confidence interval = irreducible.** What Foresee genuinely can't resolve — e.g.
-  which of a carrier's writing entities the user would be placed in (a `ci` segment
-  on the `C` row is that placement span). `confidence_interval` is
-  `{low, high, confidence, basis}`, or `{confidence: "unmeasured"}` when there is
-  nothing to bound. Report it as confidence, not a hedge, and **never widen it**
-  because the profile was thin.
+- **`ranges` = what no answer from the user settles.** Each entry is
+  `{basis, low, high, rests_on}` in dollars a month, one per basis, never merged.
+  Basis `writing_companies`: the carrier places a household with one of several
+  companies that price apart and does not say which, so `low` and `high` are the
+  lowest and highest of their prices (a `B` row under the `C` row). A carrier with
+  one writing company, or whose companies price the same, has no entry. It is not
+  a confidence interval and says nothing of how close the estimate is to the
+  carrier's own price; never widen it because the profile was thin.
 - **`assumptions` / `tighten_by` = reducible.** Fields the user didn't give. Still
   give the point estimate; then name the one or two `tighten_by` facts that would
   sharpen it and offer to re-quote with the answers, each sent under its `field`.

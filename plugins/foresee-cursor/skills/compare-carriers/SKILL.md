@@ -28,8 +28,8 @@ to compare, is deciding whether to switch, or wants to trade coverage against pr
    `lines={"auto": {"bi": "100/300", "pd": 100, "coll_deductible": 500,
    "comp_deductible": 500, "medpay": 5000}}`, declared as an adjustable assumption (renters and home:
    the common starting points in the `quote-insurance` skill). Each carrier comes
-   back with a `C` row (monthly point estimate, `ci`, and `rated` when the price is
-   for a different rung than asked), `L` per-coverage lines, `D`
+   back with a `C` row (monthly point estimate, and `rated` when the price is
+   for a different rung than asked), a `B` row for each of its `ranges`, `L` per-coverage lines, `D`
    price ladders, any `W` warnings, and `carrier_quote_url`; carriers that couldn't
    be priced are in `not_priced:` with the reason. A line that isn't live yet comes
    back under `skipped` — relay it.
@@ -50,12 +50,12 @@ to compare, is deciding whether to switch, or wants to trade coverage against pr
   separately, with its rated limits beside its price and whether it covers `less` or
   `more` than asked — never inside the like-for-like ranking. Offer to re-price
   everyone at that rung for a like-for-like view.
-- Show a compact table: **Carrier · Monthly · 6-month total** (plus the interval when
-  it matters), and the annual dollar spread between cheapest and priciest — that
+- Show a compact table: **Carrier · Monthly · 6-month total** (plus a carrier's
+  `writing_companies` range when it has one), and the annual dollar spread between cheapest and priciest — that
   spread is the reason to compare.
-- **Ties within the interval are noise.** If two carriers' point estimates fall
-  inside each other's `confidence_interval`, say they're effectively tied rather than
-  declaring a $3/mo "winner".
+- **A writing-company range is not a margin of error.** Rank by `monthly`. Where a
+  carrier's `writing_companies` range reaches past another carrier's price, say its
+  price depends on which of its companies writes the policy, and give both ends.
 - Relay every `not_priced` carrier and `W` warning rather than silently dropping them.
 - These are Foresee's estimates of what each carrier will charge — say so.
 
