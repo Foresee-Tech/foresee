@@ -59,11 +59,17 @@ conversationally, never demand it:
   of dated entries: `{"on": "2025-01", "kind": "speeding"}` (an empty list is a clean
   record).
 - `marital_status`, `gender`, `credit_range` (or `credit_score` when the user gives
-  a number), `home_ownership_status`, `prior_insurance` (insurance for the same line).
-- `companion_policies` — other policies the household already holds, each with the
-  carrier that writes it: `{"line": "home", "carrier": "State Farm"}`. Only that
-  carrier's multi-policy discount applies, so ask who writes the policy. Without a
-  carrier, no discount applies and the quote asks for one under `tighten_by`.
+  a number), `home_ownership_status`.
+- `current_insurance` — every policy the household holds now, on any line, one entry
+  each with the carrier that writes it: `{"line": "auto", "carrier": "GEICO", "since":
+  "2019"}`, `{"line": "home", "carrier": "State Farm"}`. Ask who they're with now:
+  only that carrier's multi-policy discount applies, and without a carrier none does
+  (the quote asks for one under `tighten_by`). A declarations page fills in more
+  (`held` coverage in the same keys as `lines`, the printed `total`) — never names,
+  addresses, policy numbers or full VINs.
+- `prior_insurance` — only whether they're insured now (`insured`) and a policy that
+  has **ended** (`carrier`, `since`, `until`). A policy held now never goes here: a
+  `carrier` or `since` with no `until` is refused.
 - `military_affiliation` — USAA sells only to military members, veterans, and their
   families; ask when it might apply.
 - **Home / renters** — the `property` block (`year_built`, `construction_type`,
@@ -81,8 +87,8 @@ and sharpen it after.
    first. Only when most are missing, ask **one** round of 2–4 short questions, then
    call once.
 2. Call **`quote_insurance`** with `profile` (exact field names: core `zip_code`,
-   `age`/`dob`; `auto.vehicles[]`, `auto.drivers[]`; `property`; any held policies as
-   `companion_policies: [{"line", "carrier"}]`) and **`lines`** —
+   `age`/`dob`; `auto.vehicles[]`, `auto.drivers[]`; `property`; policies held now as
+   `current_insurance: [{"line", "carrier"}]`) and **`lines`** —
    keys are the lines to price, values are that line's coverage options as actual
    numbers. Nothing is priced at a server default: the options you pass are the ones
    priced.
